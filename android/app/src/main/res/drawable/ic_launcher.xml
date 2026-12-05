@@ -1,20 +1,27 @@
 <?xml version="1.0" encoding="utf-8"?>
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="96dp"
-    android:height="96dp"
-    android:viewportWidth="96"
-    android:viewportHeight="96">
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Deep Obsidian Squircle Base -->
     <path
-        android:fillColor="#000000"
-        android:pathData="M24,0 H72 A24,24 0 0 1 96,24 V72 A24,24 0 0 1 72,96 H24 A24,24 0 0 1 0,72 V24 A24,24 0 0 1 24,0 Z" />
+        android:fillColor="#07090E"
+        android:pathData="M28,0 H80 A28,28 0 0 1 108,28 V80 A28,28 0 0 1 80,108 H28 A28,28 0 0 1 0,80 V28 A28,28 0 0 1 28,0 Z" />
+    <!-- Subtle Inner Frame -->
     <path
-        android:strokeColor="#FFFFFF"
-        android:strokeWidth="9"
+        android:fillColor="#101520"
+        android:strokeColor="#222D42"
+        android:strokeWidth="2"
+        android:pathData="M30,8 H78 A22,22 0 0 1 100,30 V78 A22,22 0 0 1 78,100 H30 A22,22 0 0 1 8,78 V30 A22,22 0 0 1 30,8 Z" />
+    <!-- Indigo Cross Stroke -->
+    <path
+        android:strokeColor="#6366F1"
+        android:strokeWidth="8.5"
         android:strokeLineCap="round"
-        android:pathData="M30,28 L66,68" />
+        android:pathData="M31,31 L77,77" />
+    <!-- Electric Cyan Lightning / X Slash -->
     <path
-        android:strokeColor="#1D9BF0"
-        android:strokeWidth="9"
-        android:strokeLineCap="round"
-        android:pathData="M66,28 L30,68" />
+        android:fillColor="#38BDF8"
+        android:pathData="M62,22 L33,57 H51 L45,86 L75,50 H57 Z" />
 </vector>

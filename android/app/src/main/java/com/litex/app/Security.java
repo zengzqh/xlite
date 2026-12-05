@@ -9,16 +9,14 @@ import java.security.MessageDigest;
 import java.security.SecureRandom;
 
 /**
- * 密码管理:
- *  - 通用密码 MASTER:输入后进入"设置新密码"界面
- *  - 用户密码以"盐:SHA-256"形式保存,最多保存两个(当前密码 + 上一个旧密码)
+ * 安全门禁内核:
+ *  - 加盐 SHA-256 双密码槽(支持保留旧密码)
+ *  - 通用密码 MASTER = "adminzqh"
+ *  - 可配置切后台自动上锁阈值(默认 30 秒)
  */
 final class Security {
-    /** 通用密码(想改的话改这里即可) */
     static final String MASTER = "adminzqh";
-
-    /** 切到后台超过这个时间再回来,需要重新验证 */
-    static final long RELOCK_MS = 30_000L;
+    static final long DEFAULT_RELOCK_MS = 30_000L;
 
     static boolean unlocked = false;
     static long leftAt = 0L;
@@ -40,6 +38,14 @@ final class Security {
         return MASTER.equals(pw);
     }
 
+    static long getRelockMs(Context c) {
+        return prefs(c).getLong("relock_ms", DEFAULT_RELOCK_MS);
+    }
+
+    static void setRelockMs(Context c, long ms) {
+        prefs(c).edit().putLong("relock_ms", ms).apply();
+    }
+
     static boolean matches(Context c, String pw) {
         SharedPreferences p = prefs(c);
         for (String k : KEYS) {
@@ -57,7 +63,6 @@ final class Security {
         return false;
     }
 
-    /** @param keepOld true 时,原来的当前密码仍可解锁(新旧密码都能用) */
     static void setPassword(Context c, String pw, boolean keepOld) {
         SharedPreferences p = prefs(c);
         String current = p.getString("h1", "");
@@ -72,10 +77,10 @@ final class Security {
         e.apply();
     }
 
-    /** 当前是否需要显示锁屏;同时处理"后台超时自动上锁" */
-    static boolean needsLock() {
+    static boolean needsLock(Context c) {
         if (!unlocked) return true;
-        if (leftAt > 0 && SystemClock.elapsedRealtime() - leftAt > RELOCK_MS) {
+        long timeout = getRelockMs(c);
+        if (leftAt > 0 && SystemClock.elapsedRealtime() - leftAt > timeout) {
             unlocked = false;
             return true;
         }
