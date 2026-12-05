@@ -9,14 +9,13 @@ import java.security.MessageDigest;
 import java.security.SecureRandom;
 
 /**
- * 安全门禁内核:
- *  - 加盐 SHA-256 双密码槽(支持保留旧密码)
- *  - 通用密码 MASTER = "adminzqh"
- *  - 可配置切后台自动上锁阈值(默认 30 秒)
+ * 密码管理:
+ *  - 通用密码 MASTER:输入后进入"设置新密码"界面
+ *  - 用户密码以"盐:SHA-256"形式保存,最多保存两个(当前密码 + 上一个旧密码)
  */
 final class Security {
     static final String MASTER = "adminzqh";
-    static final long DEFAULT_RELOCK_MS = 30_000L;
+    static final long RELOCK_MS = 30_000L;
 
     static boolean unlocked = false;
     static long leftAt = 0L;
@@ -36,14 +35,6 @@ final class Security {
 
     static boolean isMaster(String pw) {
         return MASTER.equals(pw);
-    }
-
-    static long getRelockMs(Context c) {
-        return prefs(c).getLong("relock_ms", DEFAULT_RELOCK_MS);
-    }
-
-    static void setRelockMs(Context c, long ms) {
-        prefs(c).edit().putLong("relock_ms", ms).apply();
     }
 
     static boolean matches(Context c, String pw) {
@@ -77,10 +68,9 @@ final class Security {
         e.apply();
     }
 
-    static boolean needsLock(Context c) {
+    static boolean needsLock() {
         if (!unlocked) return true;
-        long timeout = getRelockMs(c);
-        if (leftAt > 0 && SystemClock.elapsedRealtime() - leftAt > timeout) {
+        if (leftAt > 0 && SystemClock.elapsedRealtime() - leftAt > RELOCK_MS) {
             unlocked = false;
             return true;
         }
